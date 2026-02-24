@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Juantronix — Ingeniería Mecatrónica</title>
+<meta name="description" content="Juantronix | Soluciones mecatrónicas personalizadas, tableros de potencia y diseño de circuitos electrónicos. Cachipay, Cundinamarca, Colombia."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Bebas+Neue&family=Nunito+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+/* ════════════════════════════════════════════
+   DESIGN SYSTEM — Blueprint Industrial HUD
+   Color: Deep navy + Electric amber + Steel
+════════════════════════════════════════════ */
+:root{
+  --navy:#04080f;
+  --navy2:#080f1c;
+  --navy3:#0c1626;
+  --steel:#1a2740;
+  --amber:#f59e0b;
+  --amber2:#fbbf24;
+  --amber3:#fde68a;
+  --cyan:#22d3ee;
+  --cyan2:#67e8f9;
+  --red:#ef4444;
+  --green:#22c55e;
+  --text:#c8d8e8;
+  --muted:#5a7a9a;
+  --grid:rgba(34,211,238,.04);
+  --border:rgba(34,211,238,.12);
+  --amber-glow:rgba(245,158,11,.18);
+  --cyan-glow:rgba(34,211,238,.15);
+  --wa:#25d366;
+  --fh:'Bebas Neue',sans-serif;
+  --fm:'Rajdhani',sans-serif;
+  --fc:'Share Tech Mono',monospace;
+  --fn:'Nunito Sans',sans-serif;
+  --r:10px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--navy);
+  color:var(--text);
+  font-family:var(--fn);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ══ BLUEPRINT GRID BG ══ */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+  z-index:0;
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 20%,rgba(34,211,238,.03) 0%,transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* CURSOR */
+#cur{
+  width:20px;height:20px;
+  border:1.5px solid var(--amber);
+  position:fixed;pointer-events:none;z-index:99999;
+  top:0;left:0;mix-blend-mode:screen;
+  transition:transform .1s,border-color .2s,width .2s,height .2s;
+  clip-path:polygon(0 30%,30% 0,100% 0,100% 70%,70% 100%,0 100%);
+}
+#dot{
+  width:4px;height:4px;
+  background:var(--cyan);
+  position:fixed;pointer-events:none;z-index:99999;
+  border-radius:50%;top:0;left:0;
+}
+#cur.hov{width:34px;height:34px;border-color:var(--cyan);transform:rotate(45deg);}
+
+/* CANVAS BG */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+.w{position:relative;z-index:1;}
+.c{max-width:1200px;margin:0 auto;padding:0 40px;}
+section{padding:100px 0;}
+
+/* ══ CORNER DECORATORS ══ */
+.corner{position:relative;}
+.corner::before,.corner::after{
+  content:'';position:absolute;
+  width:14px;height:14px;
+  border-color:var(--cyan);border-style:solid;
+}
+.corner::before{top:0;left:0;border-width:1.5px 0 0 1.5px;}
+.corner::after{bottom:0;right:0;border-width:0 1.5px 1.5px 0;}
+
+/* ══ NAV ══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:16px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:transparent;
+  border-bottom:1px solid transparent;
+  transition:all .4s;
+}
+nav.sc{
+  padding:10px 40px;
+  background:rgba(4,8,15,.92);
+  backdrop-filter:blur(24px);
+  border-color:var(--border);
+}
+.logo{
+  font-family:var(--fh);
+  font-size:1.6rem;
+  letter-spacing:6px;
+  color:#fff;
+  text-decoration:none;
+  display:flex;align-items:center;gap:12px;
+}
+.logo-icon{
+  width:36px;height:36px;
+  border:1.5px solid var(--amber);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;
+  color:var(--amber);
+  clip-path:polygon(0 25%,25% 0,100% 0,100% 75%,75% 100%,0 100%);
+  background:rgba(245,158,11,.06);
+  position:relative;
+}
+.logo span{color:var(--amber);}
+.navul{display:flex;gap:28px;list-style:none;align-items:center;}
+.navul a{
+  color:var(--muted);
+  text-decoration:none;
+  font-family:var(--fm);
+  font-size:.78rem;
+  font-weight:600;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  transition:color .3s;
+  position:relative;
+}
+.navul a::after{
+  content:'';position:absolute;
+  bottom:-3px;left:0;width:0;height:1px;
+  background:var(--amber);
+  transition:width .3s;
+}
+.navul a:hover{color:var(--amber);}
+.navul a:hover::after{width:100%;}
+.nav-cta{
+  background:transparent;
+  color:var(--amber)!important;
+  border:1px solid var(--amber)!important;
+  padding:8px 20px!important;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+.nav-cta::after{display:none!important;}
+.nav-cta:hover{background:rgba(245,158,11,.12)!important;box-shadow:0 0 20px rgba(245,158,11,.25);}
+.brg{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+.brg span{width:26px;height:1.5px;background:var(--amber);transition:.3s;}
+
+/* ══ HERO ══ */
+#hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding-top:80px;
+  position:relative;overflow:hidden;
+}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+.hero-tag{
+  font-family:var(--fc);
+  font-size:.68rem;
+  color:var(--cyan);
+  letter-spacing:4px;
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:20px;
+  opacity:0;animation:slideR .8s .1s ease forwards;
+}
+.hero-tag::before{content:'//';color:var(--amber);margin-right:4px;}
+.ht-dot{width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.5);}50%{box-shadow:0 0 0 8px rgba(34,197,94,0);}}
+.hero-name{
+  font-family:var(--fh);
+  font-size:clamp(3.5rem,8vw,7rem);
+  letter-spacing:8px;
+  line-height:.95;
+  color:#fff;
+  opacity:0;animation:slideR .8s .25s ease forwards;
+  position:relative;
+}
+.hero-name .accent{
+  color:transparent;
+  -webkit-text-stroke:1.5px var(--amber);
+  display:block;
+  font-size:clamp(2.5rem,6vw,5.5rem);
+  letter-spacing:12px;
+}
+.hero-title{
+  font-family:var(--fm);
+  font-size:clamp(.9rem,2vw,1.15rem);
+  font-weight:500;
+  color:var(--cyan);
+  letter-spacing:4px;
+  text-transform:uppercase;
+  margin:16px 0;
+  opacity:0;animation:slideR .8s .4s ease forwards;
+}
+.hero-desc{
+  color:var(--muted);
+  font-size:.95rem;
+  line-height:1.9;
+  max-width:480px;
+  margin-bottom:36px;
+  opacity:0;animation:slideR .8s .55s ease forwards;
+}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:slideR .8s .7s ease forwards;}
+.hero-stats{
+  display:flex;gap:32px;margin-top:44px;
+  opacity:0;animation:slideR .8s .85s ease forwards;
+}
+.stat{border-left:2px solid var(--amber);padding-left:14px;}
+.stat-n{
+  font-family:var(--fh);
+  font-size:2rem;
+  color:#fff;
+  letter-spacing:3px;
+  line-height:1;
+}
+.stat-l{
+  font-family:var(--fc);
+  font-size:.58rem;
+  color:var(--muted);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-top:3px;
+}
+
+/* HERO VISUAL */
+.hero-visual{
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;animation:fadeIn 1.2s .4s ease forwards;
+}
+.hex-wrap{
+  width:360px;height:360px;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.hex-main{
+  width:220px;height:220px;
+  background:linear-gradient(135deg,var(--steel),var(--navy2));
+  clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  border:1px solid rgba(245,158,11,.3);
+  z-index:2;
+}
+.hex-main::before{
+  content:'';
+  position:absolute;inset:6px;
+  background:transparent;
+  clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);
+  border:1px solid rgba(34,211,238,.15);
+}
+.hex-icon{font-size:5rem;filter:drop-shadow(0 0 24px rgba(245,158,11,.6));animation:float 5s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+.hex-ring{
+  position:absolute;
+  clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);
+  border:1px solid;
+  animation:spinHex linear infinite;
+}
+.hex-r1{inset:-30px;border-color:rgba(245,158,11,.2);animation-duration:12s;}
+.hex-r2{inset:-60px;border-color:rgba(34,211,238,.12);animation-duration:20s;animation-direction:reverse;}
+.hex-r3{inset:-95px;border-color:rgba(245,158,11,.06);animation-duration:30s;}
+@keyframes spinHex{to{transform:rotate(360deg);}}
+.hex-dots{position:absolute;inset:0;animation:spinHex 18s linear infinite reverse;}
+.hex-dot{
+  position:absolute;
+  width:6px;height:6px;
+  background:var(--amber);
+  border-radius:50%;
+  box-shadow:0 0 12px var(--amber);
+}
+/* orbital dots around hex */
+.hd1{top:12%;left:50%;transform:translate(-50%);}
+.hd2{top:50%;right:5%;transform:translateY(-50%);}
+.hd3{bottom:12%;left:50%;transform:translate(-50%);}
+.hd4{top:50%;left:5%;transform:translateY(-50%);}
+
+/* HUD lines */
+.hud-lines{position:absolute;inset:0;pointer-events:none;}
+.hud-line{
+  position:absolute;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  height:1px;opacity:.2;
+  animation:scanline 4s linear infinite;
+}
+.hud-line:nth-child(1){top:28%;animation-delay:0s;}
+.hud-line:nth-child(2){top:52%;animation-delay:1.5s;}
+.hud-line:nth-child(3){top:74%;animation-delay:3s;}
+@keyframes scanline{
+  0%{left:-100%;width:60%;}
+  100%{left:100%;width:60%;}
+}
+
+/* SCROLL INDICATOR */
+.hscroll{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-family:var(--fc);font-size:.58rem;color:var(--muted);letter-spacing:3px;
+  animation:bob 2.5s ease-in-out infinite;
+}
+.hscroll-bar{width:1px;height:40px;background:linear-gradient(var(--amber),transparent);}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(10px);}}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:12px 28px;
+  font-family:var(--fm);font-weight:700;font-size:.82rem;letter-spacing:2px;
+  text-transform:uppercase;text-decoration:none;
+  border:none;cursor:pointer;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.btn::before{
+  content:'';position:absolute;
+  top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);
+  transition:.5s;
+}
+.btn:hover::before{left:100%;}
+.b-amber{
+  background:var(--amber);color:var(--navy);
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  box-shadow:0 6px 30px rgba(245,158,11,.35);
+}
+.b-amber:hover{background:var(--amber2);transform:translateY(-3px);box-shadow:0 14px 40px rgba(245,158,11,.5);}
+.b-outline{
+  background:transparent;color:var(--cyan);
+  border:1px solid var(--cyan);
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+.b-outline:hover{background:rgba(34,211,238,.06);transform:translateY(-3px);box-shadow:0 0 30px rgba(34,211,238,.2);}
+.b-wa{
+  background:var(--wa);color:#fff;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  box-shadow:0 6px 25px rgba(37,211,102,.3);
+}
+.b-wa:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(37,211,102,.5);}
+
+/* ══ SECTION HEADERS ══ */
+.sec-label{
+  font-family:var(--fc);font-size:.65rem;
+  color:var(--amber);letter-spacing:5px;text-transform:uppercase;
+  display:flex;align-items:center;gap:12px;margin-bottom:12px;
+}
+.sec-label::before{content:'';display:block;width:30px;height:1px;background:var(--amber);}
+.sec-label::after{content:'//';color:var(--muted);margin-left:4px;}
+.sec-title{
+  font-family:var(--fh);
+  font-size:clamp(2rem,5vw,3.2rem);
+  letter-spacing:5px;
+  color:#fff;
+  margin-bottom:16px;
+  line-height:1.05;
+}
+.sec-sub{
+  color:var(--muted);font-size:.92rem;line-height:1.9;
+  max-width:520px;margin-bottom:60px;
+}
+.divider{
+  width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border),transparent);
+  margin:80px 0;
+}
+
+/* REVEAL ANIMATION */
+.rv{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease;}
+.rv.vs{opacity:1;transform:translateY(0);}
+@keyframes slideR{from{opacity:0;transform:translateX(-30px);}to{opacity:1;transform:translateX(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* ══ SERVICES ══ */
+#services{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.svc-card{
+  background:var(--navy3);
+  border:1px solid var(--border);
+  padding:30px 24px;
+  position:relative;overflow:hidden;
+  transition:all .4s;
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+}
+.svc-card::before{
+  content:'';position:absolute;
+  top:0;right:0;
+  width:16px;height:16px;
+  background:var(--amber);
+  clip-path:polygon(100% 0,0 0,100% 100%);
+  transition:background .3s;
+}
+.svc-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 0% 0%,var(--amber-glow),transparent 55%);
+  opacity:0;transition:opacity .4s;
+}
+.svc-card:hover{border-color:rgba(245,158,11,.35);transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 40px rgba(245,158,11,.08);}
+.svc-card:hover::after{opacity:1;}
+.svc-card:hover::before{background:var(--cyan);}
+.svc-num{
+  font-family:var(--fh);font-size:3rem;letter-spacing:4px;
+  color:rgba(245,158,11,.1);
+  position:absolute;top:16px;right:20px;
+  line-height:1;
+}
+.svc-icon{font-size:2.4rem;margin-bottom:18px;display:block;position:relative;z-index:1;}
+.svc-title{
+  font-family:var(--fm);font-size:1.15rem;font-weight:700;
+  color:#fff;letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:12px;position:relative;z-index:1;
+}
+.svc-desc{
+  font-size:.85rem;line-height:1.8;color:var(--muted);
+  position:relative;z-index:1;
+}
+.svc-tags{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;
+  position:relative;z-index:1;
+}
+.svc-tag{
+  font-family:var(--fc);font-size:.6rem;
+  color:var(--amber);
+  border:1px solid rgba(245,158,11,.25);
+  padding:2px 8px;background:rgba(245,158,11,.05);
+}
+
+/* ══ PROJECTS / HIGHLIGHTS ══ */
+#projects{background:var(--navy2);}
+.proj-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;}
+.proj-main{
+  background:var(--navy3);border:1px solid var(--border);
+  padding:40px;position:relative;overflow:hidden;
+  clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+}
+.proj-main::before{
+  content:'';position:absolute;top:0;right:0;
+  width:20px;height:20px;background:var(--amber);
+  clip-path:polygon(100% 0,0 0,100% 100%);
+}
+.proj-main-glow{
+  position:absolute;top:-100px;right:-100px;
+  width:300px;height:300px;
+  background:radial-gradient(circle,rgba(245,158,11,.08),transparent 65%);
+  pointer-events:none;
+}
+.proj-sub{display:flex;flex-direction:column;gap:20px;}
+.proj-sm{
+  background:var(--navy3);border:1px solid var(--border);
+  padding:26px;position:relative;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  transition:all .3s;
+}
+.proj-sm::before{
+  content:'';position:absolute;top:0;right:0;
+  width:14px;height:14px;background:var(--cyan);
+  clip-path:polygon(100% 0,0 0,100% 100%);
+}
+.proj-sm:hover{border-color:rgba(34,211,238,.3);box-shadow:0 12px 40px rgba(0,0,0,.3),0 0 25px var(--cyan-glow);}
+.proj-badge{
+  font-family:var(--fc);font-size:.58rem;
+  color:var(--amber);letter-spacing:2px;text-transform:uppercase;
+  background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);
+  padding:4px 12px;display:inline-block;margin-bottom:14px;
+}
+.proj-badge.cyan{color:var(--cyan);background:rgba(34,211,238,.06);border-color:rgba(34,211,238,.2);}
+.proj-title{
+  font-family:var(--fm);font-size:1.6rem;font-weight:700;
+  color:#fff;letter-spacing:2px;margin-bottom:12px;
+}
+.proj-sm .proj-title{font-size:1.1rem;}
+.proj-desc{color:var(--muted);font-size:.88rem;line-height:1.85;margin-bottom:20px;}
+.proj-link{
+  font-family:var(--fc);font-size:.68rem;color:var(--amber);
+  letter-spacing:2px;text-decoration:none;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:gap .3s;
+}
+.proj-link:hover{gap:14px;}
+.proj-link svg{width:14px;height:14px;}
+
+/* ══ ABOUT ══ */
+#about{background:var(--navy);}
+.about-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:start;}
+.about-visual{position:relative;}
+.blueprint-card{
+  background:var(--navy3);
+  border:1px solid rgba(34,211,238,.15);
+  padding:30px;
+  font-family:var(--fc);font-size:.72rem;
+  line-height:2;position:relative;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+}
+.blueprint-card::before{
+  content:'';position:absolute;top:0;right:0;
+  width:18px;height:18px;background:var(--cyan);
+  clip-path:polygon(100% 0,0 0,100% 100%);
+}
+.bp-row{display:flex;gap:16px;margin-bottom:4px;}
+.bp-key{color:var(--cyan);min-width:120px;}
+.bp-val{color:var(--text);}
+.bp-sep{height:1px;background:var(--border);margin:12px 0;}
+.bp-title{
+  font-family:var(--fh);letter-spacing:4px;
+  color:var(--amber);font-size:1.1rem;margin-bottom:16px;
+}
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px;}
+.skill-item{
+  background:rgba(34,211,238,.04);
+  border:1px solid rgba(34,211,238,.1);
+  padding:12px 14px;
+  position:relative;overflow:hidden;
+}
+.skill-name{
+  font-family:var(--fm);font-size:.8rem;font-weight:600;
+  color:#fff;letter-spacing:1.5px;margin-bottom:8px;
+}
+.skill-bar-wrap{height:3px;background:rgba(255,255,255,.06);border-radius:0;overflow:hidden;}
+.skill-bar{height:100%;background:linear-gradient(90deg,var(--amber),var(--cyan));border-radius:0;transition:width 1.5s ease;}
+.skill-pct{
+  font-family:var(--fc);font-size:.6rem;
+  color:var(--muted);margin-top:4px;
+  text-align:right;
+}
+.about-txt p{color:var(--muted);line-height:1.95;font-size:.93rem;margin-bottom:16px;}
+.about-txt p strong{color:var(--amber2);font-weight:600;}
+.about-txt p em{color:var(--cyan);font-style:normal;}
+
+/* ══ GALLERY ══ */
+#gallery{background:linear-gradient(180deg,var(--navy2) 0%,var(--navy) 100%);}
+.gallery-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:28px;flex-wrap:wrap;gap:14px;
+}
+.gallery-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+.gf-btn{
+  font-family:var(--fc);font-size:.65rem;letter-spacing:2px;text-transform:uppercase;
+  background:transparent;border:1px solid rgba(34,211,238,.18);
+  color:var(--muted);padding:7px 18px;cursor:pointer;transition:all .25s;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+.gf-btn:hover,.gf-btn.active{
+  border-color:var(--amber);color:var(--amber);
+  background:rgba(245,158,11,.07);
+  box-shadow:0 0 16px rgba(245,158,11,.15);
+}
+.admin-toggle{
+  font-family:var(--fc);font-size:.65rem;letter-spacing:2px;text-transform:uppercase;
+  background:transparent;border:1px solid rgba(245,158,11,.25);
+  color:var(--amber);padding:7px 18px;cursor:pointer;transition:all .25s;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+.admin-toggle:hover{background:rgba(245,158,11,.1);box-shadow:0 0 16px rgba(245,158,11,.2);}
+.gallery-count{
+  font-family:var(--fc);font-size:.62rem;color:var(--muted);
+  background:rgba(34,211,238,.05);border:1px solid rgba(34,211,238,.12);
+  padding:4px 14px;
+}
+
+/* GRID */
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:10px;
+}
+.g-item{
+  aspect-ratio:1;position:relative;overflow:hidden;
+  border:1px solid rgba(34,211,238,.1);
+  cursor:pointer;transition:all .35s;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  background:var(--navy3);
+}
+.g-item img,.g-item video{
+  width:100%;height:100%;object-fit:cover;
+  display:block;transition:transform .4s,filter .3s;
+  filter:brightness(.75) saturate(.8);
+}
+.g-item:hover{border-color:var(--amber);box-shadow:0 0 20px rgba(245,158,11,.25);}
+.g-item:hover img,.g-item:hover video{transform:scale(1.07);filter:brightness(1) saturate(1);}
+.g-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(transparent 40%,rgba(4,8,15,.9));
+  opacity:0;transition:opacity .3s;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:12px;
+}
+.g-item:hover .g-overlay{opacity:1;}
+.g-name{font-family:var(--fc);font-size:.58rem;color:var(--amber);letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vid-badge{
+  position:absolute;top:8px;left:8px;
+  background:rgba(239,68,68,.85);color:#fff;
+  font-family:var(--fc);font-size:.55rem;letter-spacing:1.5px;
+  padding:2px 7px;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));
+}
+.g-del{
+  position:absolute;top:6px;right:6px;
+  background:rgba(239,68,68,.8);border:none;color:#fff;
+  width:24px;height:24px;cursor:pointer;
+  font-size:.8rem;display:none;align-items:center;justify-content:center;
+  transition:.2s;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));
+}
+.admin-mode .g-del{display:flex;}
+.g-del:hover{background:var(--red);}
+
+/* UPLOAD PANEL */
+.upload-panel{
+  background:var(--navy3);
+  border:1px solid rgba(245,158,11,.22);
+  padding:28px;margin-top:24px;
+  display:none;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+}
+.upload-panel.open{display:block;}
+.up-title{
+  font-family:var(--fh);font-size:1.1rem;letter-spacing:4px;
+  color:var(--amber);margin-bottom:22px;display:flex;align-items:center;gap:10px;
+}
+.up-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.up-field{display:flex;flex-direction:column;gap:6px;}
+.up-label{font-family:var(--fc);font-size:.62rem;color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;}
+.up-input{
+  background:rgba(34,211,238,.04);
+  border:1px solid rgba(34,211,238,.18);
+  padding:10px 14px;color:var(--text);
+  font-family:var(--fc);font-size:.78rem;outline:none;
+  transition:border .25s;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+.up-input:focus{border-color:var(--amber);box-shadow:0 0 0 2px rgba(245,158,11,.1);}
+.up-drop{
+  border:1.5px dashed rgba(245,158,11,.22);
+  padding:32px;text-align:center;cursor:pointer;
+  transition:all .3s;background:rgba(245,158,11,.02);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+}
+.up-drop.drag{border-color:var(--amber);background:rgba(245,158,11,.07);box-shadow:0 0 24px rgba(245,158,11,.15);}
+.up-drop p{color:var(--muted);font-family:var(--fc);font-size:.72rem;line-height:1.9;}
+.up-drop strong{color:var(--amber);}
+.file-prev{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.fp{position:relative;width:60px;height:60px;border:1px solid rgba(245,158,11,.25);overflow:hidden;}
+.fp img,.fp video{width:100%;height:100%;object-fit:cover;}
+.fp span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.3rem;background:rgba(4,8,15,.6);}
+.up-prog{height:2px;background:rgba(245,158,11,.12);overflow:hidden;margin-top:14px;display:none;}
+.up-prog-bar{height:100%;background:linear-gradient(90deg,var(--amber),var(--cyan));width:0;transition:width .3s;}
+.up-msg{
+  font-family:var(--fc);font-size:.72rem;
+  padding:9px 14px;margin-top:12px;display:none;
+}
+.up-msg.ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);color:#86efac;}
+.up-msg.err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:#fca5a5;}
+.up-btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.up-btn{
+  font-family:var(--fm);font-weight:700;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;
+  padding:10px 22px;border:none;cursor:pointer;transition:all .3s;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+.up-submit{background:var(--amber);color:var(--navy);}
+.up-submit:hover{background:var(--amber2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,158,11,.4);}
+.up-submit:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.up-cancel{background:rgba(255,255,255,.05);color:var(--muted);border:1px solid rgba(255,255,255,.08);}
+.up-cancel:hover{background:rgba(255,255,255,.1);}
+
+/* GALLERY EMPTY */
+.gallery-empty{
+  text-align:center;padding:60px 24px;
+  border:1px dashed rgba(245,158,11,.15);
+  background:rgba(245,158,11,.02);
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+}
+.gallery-empty p{color:var(--muted);font-family:var(--fc);font-size:.75rem;line-height:2;}
+.gallery-empty strong{color:var(--amber);}
+.gallery-loading{text-align:center;padding:40px;font-family:var(--fc);font-size:.72rem;color:var(--muted);letter-spacing:3px;}
+
+/* LIGHTBOX */
+.lightbox{
+  position:fixed;inset:0;
+  background:rgba(4,8,15,.97);
+  z-index:99998;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+  backdrop-filter:blur(20px);
+}
+.lightbox.open{opacity:1;pointer-events:all;}
+.lb-media{max-width:90vw;max-height:84vh;display:block;border:1px solid var(--border);}
+.lb-video{max-width:90vw;max-height:84vh;outline:none;}
+.lb-close{
+  position:absolute;top:24px;right:28px;
+  background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);
+  color:var(--amber);font-size:1rem;
+  width:42px;height:42px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;
+  font-family:var(--fc);
+  clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));
+}
+.lb-close:hover{background:rgba(245,158,11,.25);}
+.lb-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);
+  color:var(--amber);width:48px;height:48px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;
+  font-size:1.3rem;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+.lb-nav:hover{background:rgba(245,158,11,.2);}
+#lb-prev{left:20px;}#lb-next{right:20px;}
+.lb-info{
+  position:absolute;bottom:24px;left:50%;transform:translateX(-50%);
+  font-family:var(--fc);font-size:.68rem;color:var(--amber);
+  background:rgba(4,8,15,.7);padding:5px 18px;
+  border:1px solid rgba(245,158,11,.2);white-space:nowrap;
+}
+
+/* ══ CONTACT ══ */
+#contact{background:var(--navy2);}
+.contact-box{
+  background:var(--navy3);
+  border:1px solid var(--border);
+  padding:64px 54px;text-align:center;
+  position:relative;overflow:hidden;max-width:800px;margin:0 auto;
+  clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px));
+}
+.contact-box::before{
+  content:'';position:absolute;top:0;right:0;
+  width:24px;height:24px;background:var(--amber);
+  clip-path:polygon(100% 0,0 0,100% 100%);
+}
+.contact-box::after{
+  content:'';position:absolute;
+  top:-160px;left:50%;transform:translateX(-50%);
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(245,158,11,.06),transparent 65%);
+  pointer-events:none;
+}
+.c-icon{font-size:3.2rem;margin-bottom:18px;display:block;animation:float 4s ease-in-out infinite;}
+.c-title{
+  font-family:var(--fh);
+  font-size:clamp(1.8rem,4vw,2.8rem);
+  letter-spacing:5px;color:#fff;
+  margin-bottom:14px;
+  position:relative;z-index:1;
+}
+.c-sub{color:var(--muted);font-size:.92rem;line-height:1.9;margin-bottom:10px;position:relative;z-index:1;}
+.c-email{
+  font-family:var(--fc);color:var(--cyan);font-size:.8rem;
+  text-decoration:none;display:inline-block;margin-bottom:36px;
+  transition:color .2s;position:relative;z-index:1;
+}
+.c-email:hover{color:var(--cyan2);}
+.c-phone{
+  font-family:var(--fh);font-size:1.5rem;letter-spacing:4px;
+  color:var(--amber);margin-bottom:36px;display:block;
+  position:relative;z-index:1;
+}
+.c-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1;}
+
+/* WHATSAPP FLOAT */
+.wa-float{position:fixed;bottom:30px;right:30px;z-index:9000;display:flex;flex-direction:column;align-items:flex-end;gap:10px;}
+.wa-bubble{
+  background:#fff;color:#111;
+  font-family:var(--fm);font-size:.78rem;font-weight:600;
+  padding:9px 14px;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  box-shadow:0 8px 28px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(8px) scale(.95);
+  transition:all .3s;pointer-events:none;max-width:200px;line-height:1.5;
+}
+.wa-float:hover .wa-bubble{opacity:1;transform:translateY(0) scale(1);}
+.wa-btn{
+  width:58px;height:58px;
+  background:linear-gradient(135deg,#25d366,#128c7e);
+  display:flex;align-items:center;justify-content:center;
+  text-decoration:none;color:#fff;
+  clip-path:polygon(0 20%,20% 0,100% 0,100% 80%,80% 100%,0 100%);
+  box-shadow:0 6px 28px rgba(37,211,102,.5);
+  transition:all .3s;
+  animation:waPulse 2.5s infinite;
+}
+.wa-btn:hover{transform:scale(1.08);}
+.wa-btn svg{width:28px;height:28px;}
+@keyframes waPulse{
+  0%,100%{box-shadow:0 6px 28px rgba(37,211,102,.5),0 0 0 0 rgba(37,211,102,.4);}
+  50%{box-shadow:0 6px 28px rgba(37,211,102,.5),0 0 0 12px rgba(37,211,102,0);}
+}
+
+/* FOOTER */
+footer{
+  background:var(--navy);
+  border-top:1px solid var(--border);
+  padding:36px 0;text-align:center;
+}
+.f-logo{font-family:var(--fh);font-size:1.4rem;letter-spacing:6px;color:#fff;margin-bottom:10px;}
+.f-logo span{color:var(--amber);}
+.f-sub{font-family:var(--fc);font-size:.62rem;color:var(--muted);letter-spacing:3px;margin-bottom:18px;}
+.f-links{display:flex;gap:24px;justify-content:center;list-style:none;margin-bottom:16px;flex-wrap:wrap;}
+.f-links a{color:var(--muted);text-decoration:none;font-family:var(--fc);font-size:.65rem;letter-spacing:2px;text-transform:uppercase;transition:color .3s;}
+.f-links a:hover{color:var(--amber);}
+.f-copy{font-family:var(--fc);font-size:.6rem;color:rgba(90,122,154,.4);}
+
+/* HUD CORNER DETAILS */
+.hud-corner{
+  position:absolute;
+  width:20px;height:20px;
+  border-color:var(--amber);border-style:solid;
+  opacity:.4;
+}
+.hc-tl{top:16px;left:16px;border-width:1.5px 0 0 1.5px;}
+.hc-tr{top:16px;right:16px;border-width:1.5px 1.5px 0 0;}
+.hc-bl{bottom:16px;left:16px;border-width:0 0 1.5px 1.5px;}
+.hc-br{bottom:16px;right:16px;border-width:0 1.5px 1.5px 0;}
+
+/* MOBILE */
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:40px;text-align:center;}
+  .hero-visual{order:-1;}
+  .hex-wrap{width:250px;height:250px;}
+  .hex-main{width:150px;height:150px;}
+  .hex-icon{font-size:3.5rem;}
+  .hero-btns{justify-content:center;}
+  .hero-stats{justify-content:center;}
+  .hero-desc{margin:0 auto 36px;}
+  .svc-grid{grid-template-columns:1fr;}
+  .proj-grid{grid-template-columns:1fr;}
+  .about-grid{grid-template-columns:1fr;gap:40px;}
+  .skills-grid{grid-template-columns:1fr;}
+  nav{padding:14px 18px;}
+  .navul{
+    display:none;flex-direction:column;
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    background:rgba(4,8,15,.98);
+    padding:90px 40px 40px;gap:22px;z-index:999;
+  }
+  .navul.open{display:flex;}
+  .navul a{font-size:1rem;}
+  .brg{display:flex;}
+  .nhide{display:none!important;}
+  section{padding:70px 0;}
+  .c{padding:0 18px;}
+  .contact-box{padding:40px 22px;}
+  .up-row{grid-template-columns:1fr;}
+}
+@media(max-width:580px){
+  .gallery-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <span class="lb-close" id="lb-close">✕</span>
+  <span class="lb-nav" id="lb-prev">‹</span>
+  <div id="lb-content"></div>
+  <span class="lb-nav" id="lb-next">›</span>
+  <span class="lb-info" id="lb-info"></span>
+</div>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="dot"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- WA FLOAT -->
+<div class="wa-float">
+  <div class="wa-bubble">¡Hola! ¿Tienes un proyecto? 🔧</div>
+  <a href="https://wa.me/573154892765?text=Hola%20Camilo%2C%20vi%20tu%20portafolio%20Juantronix%20y%20me%20interesa%20tu%20trabajo.%20%C2%BFTienes%20disponibilidad%3F" target="_blank" rel="noopener" class="wa-btn">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+  </a>
+</div>
+
+<div class="w">
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="logo"><div class="logo-icon">⚙</div>JUAN<span>TRONIX</span></a>
+  <ul class="navul" id="navul">
+    <li><a href="#services" onclick="closeMenu()">Servicios</a></li>
+    <li><a href="#projects" onclick="closeMenu()">Proyectos</a></li>
+    <li><a href="#about" onclick="closeMenu()">Perfil</a></li>
+    <li><a href="#gallery" onclick="closeMenu()">Galería</a></li>
+    <li><a href="#contact" class="nav-cta" onclick="closeMenu()">⚡ Contactar</a></li>
+  </ul>
+  <div class="nhide" style="display:flex;gap:10px;align-items:center;">
+    <a href="https://wa.me/573154892765" target="_blank" class="btn b-wa" style="padding:9px 18px;font-size:.75rem;">💬 WhatsApp</a>
+    <a href="#contact" class="btn b-amber" style="padding:9px 18px;font-size:.75rem;">Contrátame</a>
+  </div>
+  <div class="brg" id="brg"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hud-lines">
+    <div class="hud-line"></div>
+    <div class="hud-line"></div>
+    <div class="hud-line"></div>
+  </div>
+  <div class="c">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-tag"><span class="ht-dot"></span>SISTEMA ACTIVO — CACHIPAY, CUNDINAMARCA</div>
+        <h1 class="hero-name">
+          JUAN<br>
+          <span class="accent">TRONIX</span>
+        </h1>
+        <p class="hero-title">Ingeniería Mecatrónica Aplicada</p>
+        <p class="hero-desc">Diseño e implementación de <strong style="color:var(--amber2)">tableros de potencia</strong>, <strong style="color:var(--amber2)">soluciones mecatrónicas</strong> y <strong style="color:var(--amber2)">circuitos electrónicos</strong> para industrias modernas. Eficiencia y fiabilidad garantizadas.</p>
+        <div class="hero-btns">
+          <a href="#contact" class="btn b-amber">⚡ Solicitar Proyecto</a>
+          <a href="#services" class="btn b-outline">🔧 Ver Servicios</a>
+          <a href="https://wa.me/573154892765" target="_blank" class="btn b-wa">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+            WhatsApp
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-n">5+</div><div class="stat-l">Años de Experiencia</div></div>
+          <div class="stat"><div class="stat-n">50+</div><div class="stat-l">Proyectos Completados</div></div>
+          <div class="stat"><div class="stat-n">100%</div><div class="stat-l">Garantía de Calidad</div></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hex-wrap">
+          <div class="hex-ring hex-r3"></div>
+          <div class="hex-ring hex-r2"></div>
+          <div class="hex-ring hex-r1"></div>
+          <div class="hex-main">
+            <span class="hex-icon">⚙️</span>
+          </div>
+          <div class="hex-dots">
+            <div class="hex-dot hd1"></div>
+            <div class="hex-dot hd2"></div>
+            <div class="hex-dot hd3"></div>
+            <div class="hex-dot hd4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hscroll">SCROLL<div class="hscroll-bar"></div></div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="c">
+    <div class="rv">
+      <p class="sec-label">Especialidades Técnicas</p>
+      <h2 class="sec-title">SERVICIOS</h2>
+      <p class="sec-sub">Soluciones de ingeniería mecatrónica a medida, integrando mecánica, electrónica y control para proyectos industriales y comerciales.</p>
+    </div>
+    <div class="svc-grid">
+
+      <div class="svc-card rv">
+        <span class="svc-num">01</span>
+        <span class="svc-icon">⚡</span>
+        <h3 class="svc-title">Tableros de Potencia</h3>
+        <p class="svc-desc">Diseño, fabricación e instalación de tableros eléctricos industriales y comerciales. Distribución segura, eficiente y certificada bajo normativas vigentes.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Interruptores Automáticos</span>
+          <span class="svc-tag">PLC</span>
+          <span class="svc-tag">Barras de Distribución</span>
+          <span class="svc-tag">Medidores</span>
+        </div>
+      </div>
+
+      <div class="svc-card rv">
+        <span class="svc-num">02</span>
+        <span class="svc-icon">🤖</span>
+        <h3 class="svc-title">Soluciones Mecatrónicas</h3>
+        <p class="svc-desc">Sistemas inteligentes personalizados que integran mecánica, electrónica e informática. Automatización de procesos, robótica y control avanzado para cualquier sector.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Automatización</span>
+          <span class="svc-tag">Robótica</span>
+          <span class="svc-tag">Control</span>
+          <span class="svc-tag">Prototipado</span>
+        </div>
+      </div>
+
+      <div class="svc-card rv">
+        <span class="svc-num">03</span>
+        <span class="svc-icon">🔬</span>
+        <h3 class="svc-title">Circuitos Electrónicos</h3>
+        <p class="svc-desc">Diseño de PCB, simulación y prototipado de circuitos para aplicaciones industriales, médicas y de telecomunicaciones. Del esquemático al producto final.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">PCB Design</span>
+          <span class="svc-tag">Simulación SPICE</span>
+          <span class="svc-tag">Microcontroladores</span>
+          <span class="svc-tag">IoT</span>
+        </div>
+      </div>
+
+      <div class="svc-card rv">
+        <span class="svc-num">04</span>
+        <span class="svc-icon">🏭</span>
+        <h3 class="svc-title">Automatización Industrial</h3>
+        <p class="svc-desc">Implementación de líneas de producción automatizadas, integración de sensores, actuadores y sistemas SCADA para maximizar la eficiencia operativa.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">SCADA</span>
+          <span class="svc-tag">HMI</span>
+          <span class="svc-tag">Sensores</span>
+          <span class="svc-tag">Actuadores</span>
+        </div>
+      </div>
+
+      <div class="svc-card rv">
+        <span class="svc-num">05</span>
+        <span class="svc-icon">🔧</span>
+        <h3 class="svc-title">Mantenimiento Preventivo</h3>
+        <p class="svc-desc">Planes de mantenimiento para equipos eléctricos y mecatrónicos. Inspecciones, pruebas funcionales y actualizaciones para garantizar la continuidad operativa.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Diagnóstico</span>
+          <span class="svc-tag">Inspección</span>
+          <span class="svc-tag">Actualización</span>
+          <span class="svc-tag">Calibración</span>
+        </div>
+      </div>
+
+      <div class="svc-card rv">
+        <span class="svc-num">06</span>
+        <span class="svc-icon">🌱</span>
+        <h3 class="svc-title">Energías Renovables</h3>
+        <p class="svc-desc">Diseño e integración de sistemas solares, eólicos e híbridos. Tableros de gestión energética y monitoreo inteligente para instalaciones sostenibles.</p>
+        <div class="svc-tags">
+          <span class="svc-tag">Solar</span>
+          <span class="svc-tag">Inversores</span>
+          <span class="svc-tag">Monitoreo</span>
+          <span class="svc-tag">Gestión Energética</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS HIGHLIGHTS -->
+<section id="projects">
+  <div class="c">
+    <div class="rv">
+      <p class="sec-label">Trabajo Real</p>
+      <h2 class="sec-title">PROYECTOS</h2>
+      <p class="sec-sub">Soluciones ingenieriles que combinan precisión técnica con resultados tangibles en campo.</p>
+    </div>
+    <div class="proj-grid rv">
+      <div class="proj-main">
+        <div class="proj-main-glow"></div>
+        <div class="hud-corner hc-tl"></div>
+        <div class="hud-corner hc-bl"></div>
+        <span class="proj-badge">PROYECTO DESTACADO</span>
+        <h3 class="proj-title">Tableros de Distribución Industrial</h3>
+        <p class="proj-desc">Diseño e instalación de tableros de potencia para planta manufacturera. Integración de interruptores automáticos, medidores inteligentes y sistema de monitoreo remoto. Reducción del 30% en pérdidas energéticas y cero tiempos de inactividad no planificados en 12 meses de operación.</p>
+        <div class="svc-tags" style="margin-bottom:20px;">
+          <span class="svc-tag">Tableros MT/BT</span>
+          <span class="svc-tag">Medición Inteligente</span>
+          <span class="svc-tag">SCADA</span>
+          <span class="svc-tag">Normativa RETIE</span>
+        </div>
+        <a href="#contact" class="proj-link">Solicitar Similar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="proj-sub">
+        <div class="proj-sm">
+          <span class="proj-badge cyan">MECATRÓNICA</span>
+          <h3 class="proj-title">Sistema de Transporte Automatizado</h3>
+          <p class="proj-desc" style="font-size:.83rem;line-height:1.75;margin-bottom:14px;">Robot AGV para planta de producción. Control PLC, visión artificial y navegación autónoma.</p>
+          <a href="#contact" class="proj-link">Ver Detalles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+        <div class="proj-sm">
+          <span class="proj-badge">CIRCUITOS</span>
+          <h3 class="proj-title">PCB para Control de Motores</h3>
+          <p class="proj-desc" style="font-size:.83rem;line-height:1.75;margin-bottom:14px;">Tarjeta electrónica para control trifásico con protección contra sobrecorriente y comunicación MODBUS.</p>
+          <a href="#contact" class="proj-link">Ver Detalles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+        <div class="proj-sm">
+          <span class="proj-badge cyan">RENOVABLES</span>
+          <h3 class="proj-title">Sistema Solar Híbrido 30kW</h3>
+          <p class="proj-desc" style="font-size:.83rem;line-height:1.75;margin-bottom:14px;">Instalación solar con backup baterías, tablero de gestión y monitoreo en tiempo real.</p>
+          <a href="#contact" class="proj-link">Ver Detalles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="c">
+    <div class="about-grid">
+      <div>
+        <p class="sec-label rv">Ingeniero Mecatrónico</p>
+        <h2 class="sec-title rv">PERFIL<br>TÉCNICO</h2>
+        <div class="about-txt rv">
+          <p>Ingeniero mecatrónico con amplia experiencia en el diseño e implementación de <strong>sistemas eléctricos industriales</strong> y soluciones de automatización. Especializado en <em>tableros de potencia</em>, circuitos electrónicos y mecatrónica aplicada.</p>
+          <p>Con base en <strong>Cachipay, Cundinamarca</strong>, ofrezco servicios a nivel regional y nacional, garantizando estándares de calidad, seguridad y cumplimiento con normativas RETIE y NTC vigentes.</p>
+          <p>Mi enfoque integrador combina la precisión de la ingeniería mecánica, la versatilidad de la electrónica y el poder del control automático para entregar <em>soluciones que funcionan</em> en el mundo real.</p>
+        </div>
+      </div>
+      <div class="about-visual rv">
+        <div class="blueprint-card">
+          <div class="hud-corner hc-tl"></div>
+          <div class="hud-corner hc-br"></div>
+          <div class="bp-title">// DATOS DEL INGENIERO</div>
+          <div class="bp-row"><span class="bp-key">NOMBRE:</span><span class="bp-val">Camilo — Juantronix</span></div>
+          <div class="bp-row"><span class="bp-key">ESPECIALIDAD:</span><span class="bp-val">Ingeniería Mecatrónica</span></div>
+          <div class="bp-row"><span class="bp-key">UBICACIÓN:</span><span class="bp-val">Cachipay, Cundinamarca</span></div>
+          <div class="bp-row"><span class="bp-key">DISPONIBILIDAD:</span><span class="bp-val" style="color:var(--green);">⬤ ACTIVO</span></div>
+          <div class="bp-row"><span class="bp-key">TELÉFONO:</span><span class="bp-val">+57 315 489 2765</span></div>
+          <div class="bp-row"><span class="bp-key">EMAIL:</span><span class="bp-val">juantronixingenieria</span></div>
+          <div class="bp-sep"></div>
+          <div class="bp-row"><span class="bp-key">NORMATIVAS:</span><span class="bp-val">RETIE · NTC · IEC</span></div>
+          <div class="bp-row"><span class="bp-key">HERRAMIENTAS:</span><span class="bp-val">AutoCAD · MATLAB · EPLAN</span></div>
+        </div>
+        <div class="skills-grid" style="margin-top:20px;">
+          <div class="skill-item">
+            <div class="skill-name">Tableros Eléctricos</div>
+            <div class="skill-bar-wrap"><div class="skill-bar" data-w="95" style="width:0%"></div></div>
+            <div class="skill-pct">95%</div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name">Automatización PLC</div>
+            <div class="skill-bar-wrap"><div class="skill-bar" data-w="90" style="width:0%"></div></div>
+            <div class="skill-pct">90%</div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name">Diseño Circuitos</div>
+            <div class="skill-bar-wrap"><div class="skill-bar" data-w="88" style="width:0%"></div></div>
+            <div class="skill-pct">88%</div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name">Robótica & Control</div>
+            <div class="skill-bar-wrap"><div class="skill-bar" data-w="82" style="width:0%"></div></div>
+            <div class="skill-pct">82%</div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name">IoT & Sensórica</div>
+            <div class="skill-bar-wrap"><div class="skill-bar" data-w="85" style="width:0%"></div></div>
+            <div class="skill-pct">85%</div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name">Energías Renovables</div>
+            <div class="skill-bar-wrap"><div class="skill-bar" data-w="78" style="width:0%"></div></div>
+            <div class="skill-pct">78%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="c">
+    <div class="rv">
+      <p class="sec-label">Portafolio Visual</p>
+      <h2 class="sec-title">GALERÍA</h2>
+      <p class="sec-sub">Proyectos, instalaciones y trabajos documentados en campo.</p>
+    </div>
+
+    <div class="gallery-header rv">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <span class="gallery-count" id="gcount">Cargando...</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <button class="admin-toggle" id="adminToggle">🔑 ADMINISTRAR</button>
+      </div>
+    </div>
+
+    <div class="gallery-filters rv">
+      <button class="gf-btn active" data-filter="all">// TODOS</button>
+      <button class="gf-btn" data-filter="img">📷 FOTOS</button>
+      <button class="gf-btn" data-filter="vid">🎬 VIDEOS</button>
+    </div>
+
+    <!-- UPLOAD PANEL -->
+    <div class="upload-panel" id="uploadPanel">
+      <div class="up-title">🔐 PANEL DE ADMINISTRACIÓN</div>
+      <div class="up-row">
+        <div class="up-field">
+          <label class="up-label">Contraseña</label>
+          <input type="password" class="up-input" id="upPwd" placeholder="Ingresa la contraseña..." autocomplete="current-password"/>
+        </div>
+        <div class="up-field" style="display:flex;flex-direction:column;justify-content:flex-end;">
+          <p style="font-family:var(--fc);font-size:.62rem;color:var(--muted);line-height:1.8;">
+            Las imágenes se almacenan en <strong style="color:var(--amber)">Cloudinary</strong> de forma segura y permanente.
+          </p>
+        </div>
+      </div>
+      <div class="up-drop" id="upDrop">
+        <p>📁 <strong>Arrastra fotos o videos aquí</strong><br>o haz click para seleccionar archivos<br><span style="color:var(--amber);font-size:.62rem;">JPG · PNG · WEBP · GIF · MP4 · WEBM · MOV</span></p>
+        <input type="file" id="upFile" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.mov" style="display:none;"/>
+      </div>
+      <div class="file-prev" id="filePrev"></div>
+      <div class="up-prog" id="upProg"><div class="up-prog-bar" id="upProgBar"></div></div>
+      <div class="up-msg" id="upMsg"></div>
+      <div class="up-btns">
+        <button class="up-btn up-submit" id="upSubmit" disabled>⬆ SUBIR ARCHIVOS</button>
+        <button class="up-btn up-cancel" id="upCancel">CERRAR</button>
+      </div>
+    </div>
+
+    <!-- GALLERY CONTENT -->
+    <div id="galleryWrap" class="rv">
+      <div class="gallery-loading">// CARGANDO PORTAFOLIO...</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="c">
+    <div class="contact-box rv">
+      <div class="hud-corner hc-tl"></div>
+      <div class="hud-corner hc-tr"></div>
+      <div class="hud-corner hc-bl"></div>
+      <span class="c-icon">⚡</span>
+      <h2 class="c-title">¿TIENES UN PROYECTO?<br>HABLEMOS</h2>
+      <p class="c-sub">Tableros de potencia, automatización, circuitos electrónicos o cualquier solución mecatrónica — disponible en Cundinamarca y a nivel nacional.</p>
+      <span class="c-phone">+57 315 489 2765</span>
+      <a href="mailto:juantronixingenieria@gmail.com" class="c-email">📬 juantronixingenieria@gmail.com</a>
+      <div class="c-btns">
+        <a href="https://wa.me/573154892765?text=Hola%20Camilo%2C%20vi%20tu%20portafolio%20Juantronix%20y%20me%20interesa%20tu%20trabajo." target="_blank" class="btn b-wa">💬 WhatsApp</a>
+        <a href="mailto:juantronixingenieria@gmail.com" class="btn b-amber">📧 Email</a>
+        <a href="tel:+573154892765" class="btn b-outline">📞 Llamar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="c">
+    <p class="f-logo">JUAN<span>TRONIX</span></p>
+    <p class="f-sub">// INGENIERÍA MECATRÓNICA · CACHIPAY, CUNDINAMARCA, COLOMBIA</p>
+    <ul class="f-links">
+      <li><a href="#services">Servicios</a></li>
+      <li><a href="#projects">Proyectos</a></li>
+      <li><a href="#about">Perfil</a></li>
+      <li><a href="#gallery">Galería</a></li>
+      <li><a href="#contact">Contacto</a></li>
+    </ul>
+    <p class="f-copy">© 2025 Juantronix · juantronixingenieria@gmail.com · Hecho con ⚙️ y precisión técnica</p>
+  </div>
+</footer>
+
+</div><!-- /.w -->
+
+<script>
+/* ══════════════════════════════════
+   CURSOR
+══════════════════════════════════ */
+const cur=document.getElementById('cur'),dot=document.getElementById('dot');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function tick(){
+  cx+=(mx-cx)*.15;cy+=(my-cy)*.15;
+  cur.style.left=(cx-10)+'px';cur.style.top=(cy-10)+'px';
+  dot.style.left=(mx-2)+'px';dot.style.top=(my-2)+'px';
+  requestAnimationFrame(tick);
+})();
+document.querySelectorAll('a,button,.svc-card,.proj-sm,.g-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cur.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>cur.classList.remove('hov'));
+});
+
+/* ══════════════════════════════════
+   NAV
+══════════════════════════════════ */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>50));
+const brg=document.getElementById('brg'),navul=document.getElementById('navul');
+brg.addEventListener('click',()=>{
+  const o=navul.classList.toggle('open');
+  brg.querySelectorAll('span')[0].style.transform=o?'rotate(45deg) translate(5px,5px)':'';
+  brg.querySelectorAll('span')[1].style.opacity=o?'0':'1';
+  brg.querySelectorAll('span')[2].style.transform=o?'rotate(-45deg) translate(5px,-5px)':'';
+});
+function closeMenu(){
+  navul.classList.remove('open');
+  brg.querySelectorAll('span').forEach(s=>{s.style.transform='';s.style.opacity='';});
+}
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',function(e){
+    const id=this.getAttribute('href');
+    if(id==='#')return;
+    const t=document.querySelector(id);
+    if(t){e.preventDefault();closeMenu();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-80,behavior:'smooth'});}
+  });
+});
+
+/* ══════════════════════════════════
+   REVEAL
+══════════════════════════════════ */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      e.target.style.transitionDelay=(i*.08)+'s';
+      e.target.classList.add('vs');
+      // Animate skill bars
+      e.target.querySelectorAll('.skill-bar').forEach(b=>{
+        b.style.width=b.dataset.w+'%';
+      });
+      obs.unobserve(e.target);
+    }
+  });
+},{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+/* ══════════════════════════════════
+   PARTICLE CANVAS
+══════════════════════════════════ */
+const cvs=document.getElementById('bg-canvas'),ctx=cvs.getContext('2d');
+function rsz(){cvs.width=innerWidth;cvs.height=innerHeight;}
+rsz();window.addEventListener('resize',rsz);
+const nodes=[],count=60;
+for(let i=0;i<count;i++){
+  nodes.push({
+    x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,
+    r:Math.random()*1.5+.3,
+    amber:Math.random()>.6,
+  });
+}
+(function draw(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  nodes.forEach(n=>{
+    n.x+=n.vx;n.y+=n.vy;
+    if(n.x<0)n.x=cvs.width;if(n.x>cvs.width)n.x=0;
+    if(n.y<0)n.y=cvs.height;if(n.y>cvs.height)n.y=0;
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.fillStyle=n.amber?'rgba(245,158,11,.35)':'rgba(34,211,238,.25)';
+    ctx.fill();
+  });
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);
+        const a=.12*(1-d/120);
+        ctx.strokeStyle=nodes[i].amber||nodes[j].amber?`rgba(245,158,11,${a})`:`rgba(34,211,238,${a*.7})`;
+        ctx.lineWidth=.5;ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ══════════════════════════════════
+   GALLERY — LOAD FROM API
+══════════════════════════════════ */
+let galleryItems=[];
+async function loadGallery(){
+  const wrap=document.getElementById('galleryWrap');
+  const countEl=document.getElementById('gcount');
+  try{
+    const res=await fetch('/api/media');
+    const data=await res.json();
+    galleryItems=data.media||[];
+    countEl.textContent=galleryItems.length+' archivo'+(galleryItems.length!==1?'s':'');
+    renderGallery(galleryItems,'all');
+  }catch(e){
+    wrap.innerHTML='<div class="gallery-empty"><p style="font-size:1.5rem;margin-bottom:10px;">⚠️</p><p>Error al cargar la galería.<br><strong>Verifica las variables de entorno de Cloudinary.</strong></p></div>';
+    countEl.textContent='0 archivos';
+  }
+}
+function renderGallery(items,filter){
+  const wrap=document.getElementById('galleryWrap');
+  const filtered=filter==='all'?items:items.filter(i=>i.type===filter);
+  if(!filtered.length){
+    wrap.innerHTML='<div class="gallery-empty"><p style="font-size:2rem;margin-bottom:10px;">⚙️</p><p>No hay archivos aún.<br>Haz click en <strong>Administrar</strong> y sube tus proyectos.</p></div>';
+    return;
+  }
+  wrap.innerHTML=`<div class="gallery-grid" id="galleryGrid">${filtered.map((item,idx)=>`
+    <div class="g-item" data-type="${item.type}" data-idx="${idx}" data-id="${escHtml(item.id)}" data-url="${escHtml(item.url)}" data-name="${escHtml(item.name)}">
+      ${item.type==='vid'
+        ?`<video src="${escHtml(item.url)}" muted preload="metadata" playsinline></video><span class="vid-badge">▶ VIDEO</span>`
+        :`<img src="${escHtml(item.thumb||item.url)}" alt="${escHtml(item.name)}" loading="lazy"/>`
+      }
+      <div class="g-overlay"><span class="g-name">${escHtml(item.name)}</span></div>
+      <button class="g-del" title="Eliminar" data-id="${escHtml(item.id)}" data-type="${item.type}">✕</button>
+    </div>
+  `).join('')}</div>`;
+  document.querySelectorAll('.g-item').forEach(el=>{
+    el.addEventListener('click',function(ev){
+      if(ev.target.classList.contains('g-del'))return;
+      openLB(el.dataset.url,el.dataset.type,el.dataset.name,parseInt(el.dataset.idx));
+    });
+    el.addEventListener('mouseenter',()=>cur.classList.add('hov'));
+    el.addEventListener('mouseleave',()=>cur.classList.remove('hov'));
+  });
+}
+function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* FILTERS */
+document.querySelectorAll('.gf-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.gf-btn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+    renderGallery(galleryItems,this.dataset.filter);
+  });
+});
+
+/* ══════════════════════════════════
+   LIGHTBOX
+══════════════════════════════════ */
+const lb=document.getElementById('lightbox');
+const lbContent=document.getElementById('lb-content');
+const lbInfo=document.getElementById('lb-info');
+let lbIdx=0;
+function openLB(url,type,name,idx){
+  lbIdx=idx;
+  lbContent.innerHTML='';
+  if(type==='vid'){
+    const v=document.createElement('video');
+    v.src=url;v.className='lb-video';v.controls=true;v.autoplay=true;
+    lbContent.appendChild(v);
+  } else {
+    const img=document.createElement('img');
+    img.src=url;img.className='lb-media';img.alt=name;
+    lbContent.appendChild(img);
+  }
+  const vis=galleryItems.filter((_,i)=>i===lbIdx||true);
+  lbInfo.textContent=(lbIdx+1)+' / '+galleryItems.length+' · '+name;
+  lb.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLB(){lbContent.innerHTML='';lb.classList.remove('open');document.body.style.overflow='';}
+document.getElementById('lb-close').addEventListener('click',closeLB);
+lb.addEventListener('click',e=>{if(e.target===lb)closeLB();});
+document.getElementById('lb-prev').addEventListener('click',()=>{
+  lbIdx=(lbIdx-1+galleryItems.length)%galleryItems.length;
+  const i=galleryItems[lbIdx];openLB(i.url,i.type,i.name,lbIdx);
+});
+document.getElementById('lb-next').addEventListener('click',()=>{
+  lbIdx=(lbIdx+1)%galleryItems.length;
+  const i=galleryItems[lbIdx];openLB(i.url,i.type,i.name,lbIdx);
+});
+document.addEventListener('keydown',e=>{
+  if(!lb.classList.contains('open'))return;
+  if(e.key==='Escape')closeLB();
+  if(e.key==='ArrowLeft')document.getElementById('lb-prev').click();
+  if(e.key==='ArrowRight')document.getElementById('lb-next').click();
+});
+
+/* ══════════════════════════════════
+   ADMIN TOGGLE
+══════════════════════════════════ */
+const adminToggle=document.getElementById('adminToggle');
+const uploadPanel=document.getElementById('uploadPanel');
+adminToggle.addEventListener('click',()=>{
+  uploadPanel.classList.toggle('open');
+  if(uploadPanel.classList.contains('open'))uploadPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+document.getElementById('upCancel').addEventListener('click',()=>uploadPanel.classList.remove('open'));
+
+/* MODE ADMIN */
+document.getElementById('upPwd').addEventListener('input',function(){
+  document.body.classList.toggle('admin-mode',this.value.length>0);
+});
+
+/* ══════════════════════════════════
+   UPLOAD
+══════════════════════════════════ */
+const upDrop=document.getElementById('upDrop');
+const upFile=document.getElementById('upFile');
+const upSubmit=document.getElementById('upSubmit');
+const filePrev=document.getElementById('filePrev');
+let selFiles=[];
+
+upDrop.addEventListener('click',()=>upFile.click());
+upDrop.addEventListener('dragover',e=>{e.preventDefault();upDrop.classList.add('drag');});
+upDrop.addEventListener('dragleave',()=>upDrop.classList.remove('drag'));
+upDrop.addEventListener('drop',e=>{e.preventDefault();upDrop.classList.remove('drag');handleFiles(e.dataTransfer.files);});
+upFile.addEventListener('change',()=>handleFiles(upFile.files));
+
+function handleFiles(files){
+  selFiles=[...files];filePrev.innerHTML='';
+  if(!selFiles.length){upSubmit.disabled=true;return;}
+  selFiles.forEach(f=>{
+    const div=document.createElement('div');div.className='fp';
+    const isVid=/\.(mp4|webm|mov|avi|mkv)$/i.test(f.name);
+    if(isVid){div.innerHTML='<span>🎬</span>';}
+    else{const r=new FileReader();r.onload=e=>{div.innerHTML=`<img src="${e.target.result}"/>`;};r.readAsDataURL(f);}
+    filePrev.appendChild(div);
+  });
+  upSubmit.disabled=false;
+}
+
+upSubmit.addEventListener('click',async()=>{
+  const pwd=document.getElementById('upPwd').value.trim();
+  if(!pwd){showMsg('err','Ingresa la contraseña.');return;}
+  if(!selFiles.length){showMsg('err','Selecciona archivos.');return;}
+  const fd=new FormData();
+  selFiles.forEach(f=>fd.append('media',f));
+  upSubmit.disabled=true;upSubmit.textContent='⏳ SUBIENDO...';
+  showProg(true);
+  try{
+    const res=await fetch('/api/upload',{method:'POST',headers:{'x-upload-password':pwd},body:fd});
+    const data=await res.json();
+    if(data.ok){
+      showMsg('ok',data.msg);
+      selFiles=[];filePrev.innerHTML='';upFile.value='';
+      setTimeout(()=>loadGallery(),1500);
+    } else showMsg('err',data.msg||'Error al subir.');
+  }catch(e){showMsg('err','Error de conexión.');}
+  showProg(false);
+  upSubmit.disabled=false;upSubmit.textContent='⬆ SUBIR ARCHIVOS';
+});
+
+function showMsg(type,msg){
+  const el=document.getElementById('upMsg');
+  el.className='up-msg '+(type==='ok'?'ok':'err');
+  el.textContent=msg;el.style.display='block';
+}
+function showProg(show){
+  const p=document.getElementById('upProg'),pb=document.getElementById('upProgBar');
+  p.style.display=show?'block':'none';
+  if(show){let w=0;const t=setInterval(()=>{w=Math.min(w+Math.random()*12,88);pb.style.width=w+'%';if(w>=88)clearInterval(t);},200);}
+  else{pb.style.width='100%';setTimeout(()=>{p.style.display='none';pb.style.width='0';},600);}
+}
+
+/* DELETE */
+document.addEventListener('click',async e=>{
+  if(!e.target.classList.contains('g-del'))return;
+  const pwd=document.getElementById('upPwd').value.trim();
+  if(!pwd){uploadPanel.classList.add('open');showMsg('err','Ingresa la contraseña para eliminar.');return;}
+  const id=e.target.dataset.id;
+  const type=e.target.dataset.type;
+  if(!confirm('¿Eliminar este archivo de Cloudinary? Esta acción es irreversible.'))return;
+  try{
+    const res=await fetch(`/api/media/${encodeURIComponent(id)}`,{method:'DELETE',headers:{'x-upload-password':pwd}});
+    const data=await res.json();
+    if(data.ok){
+      e.target.closest('.g-item').remove();
+      galleryItems=galleryItems.filter(i=>i.id!==id);
+      document.getElementById('gcount').textContent=galleryItems.length+' archivo'+(galleryItems.length!==1?'s':'');
+    }else alert(data.msg);
+  }catch(e){alert('Error al eliminar.');}
+});
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+loadGallery();
+</script>
+</body>
+</html>
